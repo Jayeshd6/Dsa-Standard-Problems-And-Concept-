@@ -1,10 +1,11 @@
-/*
 ================================================================================
 1. Dungeon Game (LeetCode 174)
 Problem Link : https://leetcode.com/problems/dungeon-game/description/
-Idea         : Path Sum DP (Reverse DP)
-               Instead of building DP from (0, 0) to (n-1, m-1),
-               build from (n-1, m-1) back to (0, 0).
+================================================================================
+
+Idea:
+- Path Sum DP (Reverse DP): Instead of building the DP table from (0, 0) to
+  (n-1, m-1), build it backward from (n-1, m-1) to (0, 0).
 
 Base Case:
 - Pad the DP table to (n + 1) x (m + 1) initialized with 1e9.
@@ -18,9 +19,8 @@ Transition:
 Complexity:
 - Time  : O(n * m)
 - Space : O(n * m)
-================================================================================
-*/
 
+Code (C++):
 class Solution {
 public:
     int calculateMinimumHP(vector<vector<int>>& a) {
@@ -42,38 +42,48 @@ public:
 };
 
 
-/*
 ================================================================================
 2. Knapsack 1 (AtCoder DP - D)
-Problem Link : https://atcoder.jp/contests/dp/tasks/dp_d
+Problem Link    : https://atcoder.jp/contests/dp/tasks/dp_d
+Video Reference : https://www.youtube.com/watch?v=MWJBkqoYOzM
+================================================================================
 
 Problem Overview & Constraints:
-- Goal: Given N items (weight w_i, value v_i) and knapsack capacity W, select
-  a subset of items to maximize total value without exceeding W.
-- Constraints: N <= 100, W <= 10^5, v_i <= 10^9.
-- Overflow Tip: Use long long since total value can exceed 32-bit int.
+- Given N items (each with weight w_i and value v_i) and a knapsack with
+  capacity W, select a subset of items to maximize total value without
+  exceeding W.
+- Constraints: N <= 100, W <= 10^5, v_i <= 10^9. Use long long to prevent
+  32-bit integer overflow.
+
+Why Greedy Fails:
+- Sorting by value-to-weight ratio makes locally optimal choices without
+  considering future consequences.
+- Example: W = 8, weights [3, 4, 5], values [30, 50, 60]. Greedy picks weight
+  4 (value 50) and weight 3 (value 30) for a total of 80, whereas picking
+  weights 3 and 5 gives 90.
+
+Brute-Force Recursion:
+- Each item has two choices: pick (1) or not pick (0), giving O(2^N) time
+  complexity (causes TLE).
 
 2D Tabulation Intuition:
-- State: dp[i][j] = max value using the first i items with capacity at most j.
-- Analogy: To score j runs, if the i-th player gets out on 0 (not pick), the
-  remaining i - 1 players score j (dp[i-1][j]). If the player contributes (pick),
-  add their value and cover the remaining capacity (dp[i-1][j - weight[i]]).
+- dp[i][j] represents the maximum value achievable using the first i items
+  with capacity at most j.
+- Cricket Analogy: To score j runs, if the i-th player gets out on 0 (not pick),
+  the remaining i - 1 players score j (dp[i-1][j]). If the player contributes
+  (pick), add their value and cover the remaining capacity
+  (dp[i-1][j - weight[i]]).
 - Base Case: dp[0][j] = 0 and dp[i][0] = 0.
-- Complexity: Time O(N * W), Space O(N * W).
+- Complexity: Time O(N * W) | Space O(N * W).
 
 Space Optimization (2D -> 1D Array):
-- Row i only depends on row i - 1.
-- Use a single 1D array dp[j] of size W + 1.
-- Reverse Iteration Trick: Iterate j backward from W down to weight[i] so we
-  read previous-row values without overwriting them (prevents picking an item
-  multiple times).
+- Row i only depends on row i - 1. Use a single 1D array dp[j] of size W + 1.
+- Reverse Iteration Trick: Iterate j backward from W down to weight[i] so you
+  read previous-row values without overwriting them. Iterating left-to-right
+  allows reusing the same item multiple times (Unbounded Knapsack).
+- Complexity: Time O(N * W) | Space O(W).
 
-Complexity:
-- Time  : O(N * W)
-- Space : O(W)
-================================================================================
-*/
-
+Code (C++):
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -104,41 +114,46 @@ int main() {
 }
 
 
-/*
 ================================================================================
 3. The Values You Can Make (Codeforces 687C)
-Problem Link : https://codeforces.com/contest/687/problem/C
+Problem Link    : https://codeforces.com/contest/687/problem/C
+Video Reference : https://www.youtube.com/watch?v=GRSEzg-arlI
+================================================================================
 
 Problem Overview:
-- Scenario: Pari has N coins and buys a chocolate costing K using a subset of
-  coins summing to exactly K, then gives those coins to Arya.
-- Goal: Find all possible values x such that Arya can form a subset sum x using
-  only the coins she received (subset of a subset sum problem).
-- Output: Count of valid x values, followed by all valid x in ascending order.
+- Pari has N coins and buys a chocolate costing K using a subset of coins
+  summing to exactly K, then gives those coins to Arya.
+- Goal: Find all possible values x such that Arya can form a subset sum of x
+  using only the coins she received (a "subset of a subset" sum problem).
+- Output the count of valid x values, followed by all valid x values in
+  ascending order.
 
 Core Intuition (0/1 Knapsack Extension):
-- For every coin c, decide whether to include it in Pari's subset (sum s), and
-  if included, whether to also include it in Arya's subset (sum x).
+- For every coin c, decide whether to include it in Pari's subset (summing to
+  s), and if so, whether to also include it in Arya's subset (summing to x).
 - Both s and x are bounded in [0, K].
 
-2D DP Optimization (3D -> 2D):
-- State: dp[s][x] = true if we can form a subset sum s containing a sub-subset
-  sum x using the coins processed so far.
+3D DP Approach:
+- dp[i][j][x] is true if using the first i coins, we can form a subset sum j
+  containing a sub-subset sum x. Base case: dp[0][0][0] = true.
+  1. Don't pick coin c: dp[i-1][j][x]
+  2. Pick coin c for Pari's subset only: if j >= c and dp[i-1][j - c][x] is true
+  3. Pick coin c for both subsets: if j >= c, x >= c, and dp[i-1][j - c][x - c] is true
+- Complexity: Time O(N * K^2) | Space O(N * K^2).
+
+2D DP Space Optimization (3D -> 2D):
+- Drop the coin dimension i. dp[s][x] is true if we can form a subset sum s
+  containing a sub-subset sum x using the coins processed so far.
 - Base Case: dp[0][0] = true.
-- Reverse Iteration Trick: For each coin c, iterate s backward from K down to c
-  (and x from K down to 0) to avoid reusing the same coin.
+- Reverse Iteration Trick: For each coin c, iterate s backward from K down to c,
+  and x from K down to 0, to avoid reusing the same coin.
 - Transitions: Whenever dp[s - c][x] is true:
-  - dp[s][x] = true     (include coin c in Pari's subset only)
-  - if (x + c <= K)
-      dp[s][x + c] = true (include coin c in both subsets)
+  - Mark dp[s][x] = true (include coin c in Pari's subset only).
+  - If x + c <= K, mark dp[s][x + c] = true (include coin c in both subsets).
 - Answer: Collect all x in [0, K] where dp[K][x] is true.
+- Complexity: Time O(N * K^2) | Space O(K^2).
 
-Complexity:
-- Time  : O(N * K^2)
-- Space : O(K^2)
-================================================================================
-*/
-
+Code (C++):
 #include <bits/stdc++.h>
 using namespace std;
 
