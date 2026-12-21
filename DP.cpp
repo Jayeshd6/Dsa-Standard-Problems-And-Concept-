@@ -1,3 +1,4 @@
+/*
 ================================================================================
 1. Dungeon Game (LeetCode 174)
 Problem Link : https://leetcode.com/problems/dungeon-game/description/
@@ -19,8 +20,8 @@ Transition:
 Complexity:
 - Time  : O(n * m)
 - Space : O(n * m)
+*/
 
-Code (C++):
 class Solution {
 public:
     int calculateMinimumHP(vector<vector<int>>& a) {
@@ -42,6 +43,7 @@ public:
 };
 
 
+/*
 ================================================================================
 2. Knapsack 1 (AtCoder DP - D)
 Problem Link    : https://atcoder.jp/contests/dp/tasks/dp_d
@@ -82,8 +84,8 @@ Space Optimization (2D -> 1D Array):
   read previous-row values without overwriting them. Iterating left-to-right
   allows reusing the same item multiple times (Unbounded Knapsack).
 - Complexity: Time O(N * W) | Space O(W).
+*/
 
-Code (C++):
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -114,6 +116,7 @@ int main() {
 }
 
 
+/*
 ================================================================================
 3. The Values You Can Make (Codeforces 687C)
 Problem Link    : https://codeforces.com/contest/687/problem/C
@@ -152,8 +155,8 @@ Core Intuition (0/1 Knapsack Extension):
   - If x + c <= K, mark dp[s][x + c] = true (include coin c in both subsets).
 - Answer: Collect all x in [0, K] where dp[K][x] is true.
 - Complexity: Time O(N * K^2) | Space O(K^2).
+*/
 
-Code (C++):
 #include <bits/stdc++.h>
 using namespace std;
 
