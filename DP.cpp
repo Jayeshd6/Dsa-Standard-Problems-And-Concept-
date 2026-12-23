@@ -203,3 +203,100 @@ int main() {
 
     return 0;
 }
+/*
+================================================================================
+4. School Photo (Adjacent Swap / Unevenness DP)
+================================================================================
+
+Problem Overview & Constraints:
+- Given n students in a row with heights a[0..n-1].
+- Each student may stay in their seat or move to an adjacent seat (|i - j| <= 1),
+  moving simultaneously so every seat still has exactly one student.
+- Goal: Minimize the unevenness = sum(|b[i] - b[i+1]|) for i from 0 to n - 2.
+- Constraints: sum(n) <= 2 * 10^5, 1 <= a[i] <= 10^9.
+- Overflow Tip: Use long long (#define int long long) since the sum can exceed
+  a 32-bit integer.
+
+Key Observation:
+- Any valid permutation where |i - j| <= 1 decomposes exclusively into
+  disjoint fixed positions (stay put) and disjoint adjacent swaps (swap i-1, i).
+  No student can shift by 2 or more, so larger cycles are impossible.
+
+DP State Definition:
+- dp[i][0] = minimum unevenness for prefix [0..i] if student i STAYS at seat i.
+- dp[i][1] = minimum unevenness for prefix [0..i] if students (i-1, i) SWAP
+             (seat i-1 holds a[i], and seat i holds a[i-1]).
+
+Base Cases:
+- dp[0][0] = 0, dp[0][1] = 0
+- dp[1][0] = |a[0] - a[1]|
+- dp[1][1] = |a[0] - a[1]|
+
+Transitions (for i from 2 to n - 1):
+1. dp[i][0] (seat i holds a[i]):
+   - From dp[i-1][0]: seat i-1 holds a[i-1] -> dp[i-1][0] + |a[i] - a[i-1]|
+   - From dp[i-1][1]: seat i-1 holds a[i-2] -> dp[i-1][1] + |a[i] - a[i-2]|
+
+2. dp[i][1] (seat i-1 holds a[i], seat i holds a[i-1]):
+   - Internal cost between seat i-1 and seat i is always |a[i] - a[i-1]|.
+   - From dp[i-2][0]: seat i-2 holds a[i-2] -> dp[i-2][0] + |a[i] - a[i-2]| + |a[i] - a[i-1]|
+   - From dp[i-2][1] (if i >= 3): seat i-2 holds a[i-3] -> dp[i-2][1] + |a[i] - a[i-3]| + |a[i] - a[i-1]|
+
+Answer:
+- min(dp[n - 1][0], dp[n - 1][1])
+
+Complexity:
+- Time  : O(n) per test case
+- Space : O(n)
+*/
+
+#include <bits/stdc++.h>
+using namespace std;
+
+#define int long long
+
+void solve() {
+    int n;
+    cin >> n;
+
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) {
+        cin >> a[i];
+    }
+
+    vector<vector<int>> dp(n, vector<int>(2, 0));
+
+    dp[0][0] = 0;
+    dp[0][1] = 0;
+    dp[1][0] = abs(a[0] - a[1]);
+    dp[1][1] = abs(a[0] - a[1]);
+
+    for (int i = 2; i < n; i++) {
+        dp[i][0] = min(
+            dp[i - 1][0] + abs(a[i] - a[i - 1]),
+            dp[i - 1][1] + abs(a[i] - a[i - 2])
+        );
+
+        dp[i][1] = dp[i - 2][0] + abs(a[i] - a[i - 1]) + abs(a[i] - a[i - 2]);
+        if (i >= 3) {
+            dp[i][1] = min(
+                dp[i][1],
+                dp[i - 2][1] + abs(a[i] - a[i - 3]) + abs(a[i] - a[i - 1])
+            );
+        }
+    }
+
+    cout << min(dp[n - 1][0], dp[n - 1][1]) << "\n";
+}
+
+int32_t main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    int t = 1;
+    cin >> t;
+    while (t--) {
+        solve();
+    }
+    return 0;
+}
