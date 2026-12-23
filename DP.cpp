@@ -300,3 +300,90 @@ int32_t main() {
     }
     return 0;
 }
+
+/*
+================================================================================
+5. Counting Towers (CSES Dynamic Programming)
+Problem Link    : https://cses.fi/problemset/task/2413
+Video Reference : https://www.youtube.com/watch?v=4h9By4knfFM
+================================================================================
+
+Problem Overview & Constraints:
+- Goal: Build a tower of fixed width 2 and height n using an unlimited supply
+  of rectangular blocks with integer dimensions (variable height).
+- Count the number of distinct-looking towers modulo 10^9 + 7.
+  (Mirrored/rotated towers are counted separately if they look different.)
+- Constraints: t test cases (1 <= t <= 100), height n <= 10^6.
+- Key Tip: Precompute the DP table ONCE up to MAXN = 10^6 and answer each
+  test case in O(1) time to avoid TLE.
+
+Key Observation (2 States):
+- Even though block heights are variable, the width is fixed at 2. Therefore,
+  any horizontal row at height i can only have one of two configurations:
+  1. Separate (State 0): Two separate blocks of width 1 side by side.
+  2. Joined   (State 1): One single block of width 2 spanning the full width.
+
+Transitions (Extend vs. Don't Extend from row i-1 to row i):
+1. To end at row i in Separate state (dp[i][0]):
+   - From Separate (dp[i-1][0]): 4 ways
+     (both extend, left extends only, right extends only, neither extends).
+   - From Joined   (dp[i-1][1]): 1 way
+     (the width-2 block closes, and two new width-1 blocks start).
+   -> dp[i][0] = (4 * dp[i-1][0] + dp[i-1][1]) % MOD
+
+2. To end at row i in Joined state (dp[i][1]):
+   - From Joined   (dp[i-1][1]): 2 ways
+     (width-2 block extends, or closes and a new width-2 block starts).
+   - From Separate (dp[i-1][0]): 1 way
+     (both width-1 blocks close, and a new width-2 block starts).
+   -> dp[i][1] = (2 * dp[i-1][1] + dp[i-1][0]) % MOD
+
+Base Case (height = 1):
+- dp[1][0] = 1 (two 1x1 blocks)
+- dp[1][1] = 1 (one 2x1 block)
+
+Answer:
+- (dp[n][0] + dp[n][1]) % MOD
+
+Complexity:
+- Time  : O(MAXN + t) with precomputation
+- Space : O(MAXN) for storing precomputed answers
+================================================================================
+*/
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 1e6;
+const long long MOD = 1e9 + 7;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Space-optimized rolling variables + precomputed answers
+    vector<long long> totalWays(MAXN + 1, 0);
+
+    long long separate = 1; // width-1 blocks side by side (state 0)
+    long long joined = 1;   // single width-2 block (state 1)
+    totalWays[1] = (separate + joined) % MOD;
+
+    for (int i = 2; i <= MAXN; i++) {
+        long long newSeparate = (4 * separate + joined) % MOD;
+        long long newJoined = (2 * joined + separate) % MOD;
+
+        separate = newSeparate;
+        joined = newJoined;
+        totalWays[i] = (separate + joined) % MOD;
+    }
+
+    int t;
+    cin >> t;
+    while (t--) {
+        int n;
+        cin >> n;
+        cout << totalWays[n] << "\n";
+    }
+
+    return 0;
+}
